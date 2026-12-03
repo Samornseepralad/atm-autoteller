@@ -12,4 +12,4 @@ Automated Teller for QA routine work — Claude Code skills by Pluton-QA.
 Copy a folder from `skills/` into `~/.claude/skills/`.
 
 ## Evaluation
-Evaluated with darwin-skill, skill-creator (Anthropic) and eval-harness — results in the evaluation artifact (link TBD).
+Evaluated with darwin-skill, skill-creator (Anthropic) and eval-harness — results in the [ATM Skill Quality artifact](https://claude.ai/artifact/JBvakb2SE29nMQJm2arqwF?sk=EyORQIKNjvV16-psgi9CwA) (scores, blind A/B, holdout, real-system draft trial).

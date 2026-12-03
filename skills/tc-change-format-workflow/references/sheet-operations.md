@@ -33,7 +33,7 @@ Calls: 1, then one `update_spreadsheet` holding 2, 3 and 5, then 4, then 6.
    - Dropdown (chip) columns: set by hand — `Core`/`Edge` column 110 px, status column 140 px.
    - `repeatCell` `wrapStrategy: WRAP` back on the table.
 4. Row heights (`autoResizeDimensions` on ROWS sets 20 px and is wrong): in a temporary tab put
-   `=MAX(ARRAYFORMULA(LEN(T!A2:<last>2)-LEN(SUBSTITUTE(T!A2:<last>2,CHAR(10),""))+1))` (`<last>` = last template column letter), fill down N rows (`copyPaste` `PASTE_FORMULA`), set each data row to `lines × 18 + 8` px, header row to its template height. Check one known row first (5 numbered steps must give 5); not equal → set no heights, keep the template heights and report `row heights not set`.
+   `=MAX(ARRAYFORMULA(LEN(T!A2:<last>2)-LEN(SUBSTITUTE(T!A2:<last>2,CHAR(10),""))+1))` (`<last>` = last template column letter), fill down N rows (`copyPaste` `PASTE_FORMULA`), set each data row to `lines × 18 + 8` px, header row to its template height. Check one known row first: the data row with the most numbered steps (N numbered lines must give N); not equal → set no heights, keep the template heights and report `row heights not set`.
 
 ## Verify (step 10)
 
@@ -49,6 +49,6 @@ Report `rows N/N`, `cells X/Y`, `tags X/N`, `borders X/Y` and what each was meas
 
 Runs at step 6, before the confirm, so nothing touches the release file or the source yet.
 1. `create_file` a scratch spreadsheet in your own My Drive (no `parentId`, never the release folder). `copy_sheet_to_another_spreadsheet` the source tab and the existing file's template tab into it. In a tab `exp` build the expected table: the 13 template columns — copy columns as `=` references to the source tab, rule columns by the Verify 1 helper formula, Owner = mapped e-mail.
-2. Match rows by `Test Case ID`. In a `chk` tab flag per row, `exp` against the existing tab: case added · case gone · cells that differ per column (all 13 columns; the source wins on every column, including Test Status, links and comments). Owner: compare the chip e-mail with `exp`. Compare the file name with `<KEY> <current summary>`.
+2. Match rows by `Test Case ID`, but first check that IDs still mean the same case: the source row count differs from the existing tab, or a matched pair's `Test Title` differs → the source was renumbered: match by `Test Title` instead and list in the step 6 table how many cases matched by title, were added and are gone. In a `chk` tab flag per row, `exp` against the existing tab: case added · case gone · cells that differ per column (all 13 columns; the source wins on every column, including Test Status, links and comments). Owner: compare the chip e-mail with `exp`. Compare the file name with `<KEY> <current summary>`.
 3. Read the flags (numbers only), then `trash_file` the scratch spreadsheet; refused → give the user its link to delete by hand and carry on.
 4. After the user's yes, in the existing file: save kept rows to a temporary tab (`copyPaste`), rewrite rows 2…N+1 from the source as in Fill (insert rows by copying row 2's format, or delete surplus rows), put kept rows back after them, rename the file if asked, then Tidy and Verify the whole table.

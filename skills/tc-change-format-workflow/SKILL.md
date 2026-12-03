@@ -45,7 +45,7 @@ Read the card (`summary`, `issuetype`); not found or no access → question (car
 
 - `get_values` on `'<tab>'!A1:ZZ`; row 1 = header. A mapped source column missing → question; the confirm table shows it as `missing: <column>` under "source columns not copied".
 - Data rows = rows with a non-empty `Test Case ID`; count N.
-- No `Test Title` shares a word of 4+ letters (case ignored) with the card summary minus its `[..]` tags → question "is this the right tab for this card?" (e.g. titles about an export report, summary about role permission).
+- No `Test Title` shares a word of 4+ letters (case ignored; for Thai text with no spaces, any run of 4+ Thai characters found in both) with the card summary minus its `[..]` tags → question "is this the right tab for this card?" (e.g. titles about an export report, summary about role permission).
 - Apply the mapping rules; every value no rule covers → question.
 - Every owner name must be in the owner map; missing → question asking for that person's e-mail.
 - Link columns: read them ([sheet-operations](references/sheet-operations.md) "Read links") — a URL found must arrive in the new file. The read fails → status `skipped — links unread` for that tab, no step 7; not a question.
@@ -54,8 +54,8 @@ Read the card (`summary`, `issuetype`); not found or no access → question (car
 
 1. List release folders: `search_files` with `parentId = '<TC_RELEASE_ROOT_FOLDER>' and mimeType = 'application/vnd.google-apps.folder'`, following `next_page_token` until empty. Drop frozen folders.
 2. Existing file: in **each** release folder search `parentId = '<id>' and title contains '<KEY> '` (`<KEY>` = the card key; pages followed). A search that fails or whose folder you cannot tell → retry it once now; still unknown → mode `?` with the reason.
-3. Release folder → question: a numbered list of the folders plus `new release`. A new release → ask day and month, build `Release <DD>_<Mon>`, confirm the exact name; it is created in step 7. No folder per ticket.
-4. Exactly one existing file → **update mode** for that tab; more than one → question (which one).
+3. Release folder (tabs with no existing file only; see 4) → question: a numbered list of the folders plus `new release`. A new release → ask day and month, build `Release <DD>_<Mon>`, confirm the exact name; it is created in step 7. No folder per ticket.
+4. Exactly one existing file → **update mode** for that tab; more than one → question (which one). Its folder is the tab's release folder: no folder question for that tab. Only when the card's fixVersion (Jira) names a different release folder → question "move it to <that folder>?"; yes → after the step 6 yes, `update_file` its parent to that folder, then update it there.
 
 Several tabs go to the same release folder unless the user names one per link.
 

@@ -2,7 +2,7 @@
 
 ## Where the values live
 
-All project values come from the project guide in the user's workspace — `<workspace>/references/<project>-guide.md` (e.g. `pyrite-guide.md`), not this skill's folder — section **"TC change format"**. No guide or several guides match → ask which project. A value missing there (or an owner's e-mail) is asked in the session and saved back to that section only after the step 6 yes.
+All project values come from the project guide in the user's workspace — `<workspace>/references/<project>-guide.md` (e.g. `pyrite-guide.md`), not this skill's folder — section **"TC change format"**; no such guide or section → `project-config.local.md` in this folder (git-ignored, one section per project). Several projects match → ask which project. Neither has the project → ask for each value. A value missing there (or an owner's e-mail) is asked in the session and saved back to that section only after the step 6 yes.
 
 | Key | Meaning |
 |---|---|
@@ -15,7 +15,7 @@ All project values come from the project guide in the user's workspace — `<wor
 
 ## Default column mapping (template ← source)
 
-Headers are compared after trimming, collapsing inner spaces and ignoring case.
+Headers are compared after trimming, collapsing inner whitespace (spaces and line breaks) and ignoring case.
 
 | Template column | Source column | Rule |
 |---|---|---|
