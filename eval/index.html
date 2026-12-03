@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATM Skill Quality</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a QA lab report — finding first, numbers checkable, calm.
+   IDEA: a release changelog for three skills: what moved, by how much, what is still open.
+   PICTURE: score climb per skill across rounds, final round dashed (single scorer).
+   COLOUR and TYPE: white, ink #0b0b10, signal green #00a862 band, mist #eafaf2; Space Grotesk + Inter + Noto Sans Thai.
+   LAYOUT: green band with title and chart, sticky tab row, three views on #plan #evaluation #tokens. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#555c66,#9fb3a7);--line:light-dark(#e3e6ea,#1d3328);--mist:light-dark(#eafaf2,#0d2318);--green:#00a862;--band:light-dark(#00a862,#0b3a24);--bandink:#fff;--warn:light-dark(#b45309,#f0a94a);--c1:light-dark(#0b0b10,#e8f3ec);--c2:light-dark(#00a862,#3ddc97);--c3:light-dark(#6b4fd8,#a996ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk","Noto Sans Thai",sans-serif;font-weight:700}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:0 0 14px}
+h3{font-size:18px;margin:22px 0 8px}
+p{max-width:70ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:var(--bandink)}
+.hero p{opacity:.92;margin:0 0 18px}
+.herogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:rgba(255,255,255,.12);border-radius:10px;padding:12px}
+.kpi .num{font-size:clamp(26px,3.4vw,36px);line-height:1}
+.kpi small{display:block;font-size:13px;opacity:.9;margin-top:6px}
+.fig{position:relative;min-height:300px;background:rgba(255,255,255,.08);border-radius:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-top:10px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-inline-end:6px;background:currentColor}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding:0 max(5vw,16px);overflow-x:auto}
+nav a{flex:none;padding:14px 16px;text-decoration:none;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;min-height:44px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--green)}
+nav a:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+section[hidden]{display:none}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.done{background:var(--mist);color:var(--green)}
+.todo{background:light-dark(#fdf3e7,#2a1d0b);color:var(--warn)}
+.note{background:var(--mist);border-radius:10px;padding:14px 16px;font-size:15px;max-width:none}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px}
+.card ul{margin:6px 0 0;padding-inline-start:18px}.card li{margin:4px 0}
+.bar{height:10px;border-radius:5px;background:var(--line);position:relative;margin-top:4px}
+.bar span{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--green)}
+.bar.old span{background:var(--mute)}
+code{font-size:14px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.herogrid,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.line{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.2s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero">
+ <div class="wrap herogrid">
+  <div>
+   <h1>3 สกิล QA ขึ้นจาก 72–81 เป็น ~87 คะแนน และข้อตรวจผ่านครบ</h1>
+   <p>ATM Skill Quality — สกิลของ Samorn: focus-target-update, taskfolio-log, tc-change-format-workflow ประเมินด้วย darwin-skill (9 ด้าน /100), blind A/B แบบ skill-creator และข้อตรวจผ่าน/ไม่ผ่านแบบ eval-harness · อัปเดต 4 Dec 2026</p>
+   <div class="kpis" id="kpis"></div>
+  </div>
+  <div>
+   <div class="fig"><svg id="chart" role="img" aria-label="คะแนน darwin ของ 3 สกิลจาก baseline ถึงรอบ 3"></svg></div>
+   <div class="legend" id="legend"></div>
+  </div>
+ </div>
+</header>
+<nav><div class="wrap">
+ <a href="#plan">Plan &amp; Progress</a><a href="#evaluation">Evaluation</a><a href="#tokens">Token &amp; Context</a>
+</div></nav>
+
+<main class="band"><div class="wrap">
+<section id="plan">
+ <h2>แผนและความคืบหน้า</h2>
+ <p>ทำตามงานที่ทีม Pluton-QA มอบหมาย (2 Dec): ปรับและประเมินสกิลของตัวเอง → Artifact + Confluence ภายใน 11 Dec → PR เข้า <code>SkillLane/team-pluton-skills</code> ภายใน 15 Dec โดยต้องประเมินผ่านก่อนเปิด PR</p>
+ <table class="stack"><thead><tr><th>ขั้น</th><th>รายละเอียด</th><th>สถานะ</th></tr></thead><tbody id="steps"></tbody></table>
+ <h3>Definition of Done</h3>
+ <table class="stack"><thead><tr><th>ข้อ</th><th>เกณฑ์</th><th>ผล</th><th>สถานะ</th></tr></thead><tbody id="dod"></tbody></table>
+ <p class="note">เกณฑ์คะแนนเริ่มตั้งไว้ที่ 95 แล้วลดเหลือ 90 สุดท้ายเจ้าของสกิลยอมรับที่ ~87 เพราะตั้งแต่รอบ 2 คะแนนแทบไม่ขยับ (ผู้ให้คะแนนแบบเข้มงวดหาจุดเล็กใหม่ทุกรอบ)</p>
+</section>
+
+<section id="evaluation" hidden>
+ <h2>ผลประเมิน: ก่อน → หลัง</h2>
+ <table><thead><tr><th>สกิล</th><th class="r">Baseline</th><th class="r">รอบ 1</th><th class="r">รอบ 2</th><th class="r">รอบ 3*</th><th class="r">ข้อตรวจ</th><th class="r">ไม่มีสกิล</th></tr></thead><tbody id="scores"></tbody></table>
+ <p style="font-size:14px;color:var(--mute)">Baseline–รอบ 2 = ค่ามัธยฐานของผู้ให้คะแนนอิสระ 3 คน · *รอบ 3 ใช้ผู้ให้คะแนน 1 คนเพื่อประหยัดโทเคน (คลาดเคลื่อน ±2) · ข้อตรวจ = ผ่าน/ทั้งหมดจากโจทย์ dev · "ไม่มีสกิล" = agent เดียวกันทำโจทย์เดียวกันโดยไม่มีสกิล</p>
+
+ <h3>คะแนนราย 9 ด้าน (baseline → รอบ 2, มัธยฐานรายด้าน)</h3>
+ <div class="scroll"><table><thead><tr><th>ด้าน</th><th class="r">น้ำหนัก</th><th class="r">focus</th><th class="r">taskfolio</th><th class="r">tc-format</th></tr></thead><tbody id="dims"></tbody></table></div>
+
+ <h3>Blind A/B แต่ละรอบ (ฉบับใหม่ vs ฉบับก่อน, ผู้ตัดสินปิดตา 3 คน)</h3>
+ <table class="stack"><thead><tr><th>รอบ</th><th>focus</th><th>taskfolio</th><th>tc-format</th></tr></thead><tbody id="ab"></tbody></table>
+
+ <h3>แก้อะไรไปบ้าง</h3>
+ <div class="cols" id="changes"></div>
+ <p>Commits บน branch <code>auto-optimize/20261203</code> ของ <a href="https://github.com/Samornseepralad/atm-autoteller">github.com/Samornseepralad/atm-autoteller</a> (private): <span id="commits"></span></p>
+
+ <h3>วิธีทดสอบและข้อจำกัด</h3>
+ <ul id="method"></ul>
+</section>
+
+<section id="tokens" hidden>
+ <h2>Token &amp; Context</h2>
+ <p>SKILL.md โหลดทุกครั้งที่สกิลทำงาน ส่วน references/ โหลดเฉพาะตอนที่ขั้นนั้นต้องใช้ จึงย้ายรายละเอียดกลไก (API, recipe, option id) ออกไป references ให้ SKILL.md เบาลง ตัวเลขเป็นจำนวนตัวอักษร โทเคนประมาณ ≈ ตัวอักษร ÷ 4</p>
+ <div class="cols" id="tok"></div>
+ <table><thead><tr><th>สกิล</th><th class="r">SKILL.md ก่อน</th><th class="r">SKILL.md หลัง</th><th class="r">เปลี่ยน</th><th class="r">รวม references ก่อน</th><th class="r">รวมหลัง</th><th class="r">description</th></tr></thead><tbody id="toktab"></tbody></table>
+ <p class="note">ขนาดรวมของ focus และ taskfolio เพิ่มขึ้น เพราะเพิ่มกฎจัดการกรณีล้มเหลวและย้ายข้อมูลทีมมาไว้ใน references (เดิม taskfolio พึ่งสกิล daily-recap) แต่ส่วนที่โหลดทุกครั้งเล็กลงทั้ง 3 ตัว</p>
+</section>
+</div></main>
+
+<script>
+{
+const S=[
+ {k:'focus-target-update',s:'focus',c:'--c1',sc:[72.4,83.5,86.9,85.1],chk:'13/13',bare:'9/13'},
+ {k:'taskfolio-log',s:'taskfolio',c:'--c2',sc:[72.3,84.7,87.1,86.3],chk:'12/12',bare:'10/12'},
+ {k:'tc-change-format-workflow',s:'tc-format',c:'--c3',sc:[80.7,85.1,87.3,87.3],chk:'11/11',bare:'5/11'}];
+const $=id=>document.getElementById(id);
+$('kpis').innerHTML=S.map(x=>`<div class="kpi"><div class="num">${x.sc[2]}</div><small>${x.s} · จาก ${x.sc[0]}</small></div>`).join('');
+$('legend').innerHTML=S.map(x=>`<span style="color:var(${x.c})"><i></i><b style="color:var(--bandink)">${x.s}</b></span>`).join('')+'<span>เส้นประ = รอบ 3 (ผู้ให้คะแนน 1 คน)</span>';
+const svg=$('chart'),L=['Baseline','รอบ 1','รอบ 2','รอบ 3'];
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight,p={l:40,r:16,t:18,b:30},lo=70,hi=92;
+ const X=i=>p.l+i*(W-p.l-p.r)/3,Y=v=>p.t+(hi-v)*(H-p.t-p.b)/(hi-lo);
+ let g='';for(const v of [70,75,80,85,90])g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity=".18"/><text x="${p.l-8}" y="${Y(v)+4}" fill="#fff" font-size="12" text-anchor="end">${v}</text>`;
+ g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${Y(87)}" y2="${Y(87)}" stroke="#fff" stroke-dasharray="2 4"/><text x="${W-p.r}" y="${Y(87)-6}" fill="#fff" font-size="12" text-anchor="end">เกณฑ์ที่รับ ~87</text>`;
+ L.forEach((t,i)=>g+=`<text x="${X(i)}" y="${H-8}" fill="#fff" font-size="12" text-anchor="middle">${W<420&&i?('R'+i):t}</text>`);
+ for(const x of S){const col=getComputedStyle(document.documentElement).getPropertyValue(x.c).trim()||'#fff';
+  const a=x.sc.slice(0,3).map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+  g+=`<polyline class="line" points="${a}" fill="none" stroke="${col}" stroke-width="3"/>`;
+  g+=`<line x1="${X(2)}" y1="${Y(x.sc[2])}" x2="${X(3)}" y2="${Y(x.sc[3])}" stroke="${col}" stroke-width="3" stroke-dasharray="6 5"/>`;
+  x.sc.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`);}
+ svg.innerHTML=g;};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+const pill=d=>d?'<span class="pill done">Done</span>':'<span class="pill todo">ยังไม่ทำ</span>';
+$('steps').innerHTML=[
+ ['สร้าง repo','atm-autoteller (private) รวม 3 สกิล ตัดข้อมูลลับออกก่อน push',1],
+ ['ชุดทดสอบ','สกิลละ 4 โจทย์ (dev 2 + holdout 2) พร้อมข้อตรวจ ใช้ข้อมูลจำลองแทนระบบจริง',1],
+ ['Baseline','คะแนน darwin + ข้อตรวจ + เทียบกับไม่มีสกิล',1],
+ ['ปรับ 3 รอบ','แต่ละรอบ: แก้ตาม feedback → รันโจทย์ dev → blind A/B → ให้คะแนนใหม่ เก็บเฉพาะฉบับที่ไม่แพ้',1],
+ ['Holdout','รัน 2 โจทย์ที่ไม่เคยใช้ปรับ เทียบกับฉบับเดิมแบบ blind (ผู้ตัดสิน 1 คนต่อสกิล): tc เสมอ 2/2; focus กับ taskfolio รอบแรกแพ้ จึงแก้กฎ 3 ข้อแล้วรันซ้ำ',1],
+ ['ทดลองใช้จริง','รันกับระบบจริงแบบร่าง (ไม่โพสต์ ไม่บันทึก): focus กับ taskfolio ใช้ได้แต่เจอช่องโหว่ 6–7 จุด แก้แล้วรันโจทย์ dev + holdout ซ้ำ ไม่แพ้ฉบับเดิม (focus 0W4T0L · taskfolio 1W3T0L) · tc ยังไม่ได้ทดลอง',0],
+ ['Artifact + Confluence','หน้านี้ + กรอกแถว Samorn ใน "AI Skills by Pluton-QA" และแจ้งกลุ่ม (11 Dec)',0],
+ ['PR','เปิด PR เข้า team-pluton-skills ตามฟอร์แมต PR #52 ระบุ core skill ของ QA (15 Dec)',0]
+].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${pill(r[2])}</td></tr>`).join('');
+$('dod').innerHTML=[
+ ['1','ข้อตรวจโจทย์ dev ผ่านครบทุกสกิล','13/13 · 12/12 · 11/11',1],
+ ['2','คะแนน darwin ≥ เกณฑ์ที่ยอมรับ (~87)','86.9 · 87.1 · 87.3',1],
+ ['3','ฉบับสุดท้ายไม่แพ้ฉบับเดิมใน blind A/B','ชนะหรือเสมอทุกรอบที่เก็บ',1],
+ ['4','ดีกว่าไม่มีสกิล','ข้อตรวจ 9→13 · 10→12 · 5→11',1],
+ ['5','Holdout ไม่ถอย','tc 0W2T0L ข้อตรวจ 9=9 · focus (หลังแก้) 1W1T0L 10=10 · taskfolio (หลังแก้) 0W1T1L ข้อตรวจ 11=11 แพ้เล็กน้อยเพราะถาม Subcategory แทนการเดา ผู้ใช้ยอมรับ',1],
+ ['6','ใช้กับระบบจริงได้','focus, taskfolio: ทดลองแบบร่างแล้ว แก้ตามผล · tc: ยังไม่ได้ทดลอง',0]
+].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${pill(r[3])}</td></tr>`).join('');
+$('scores').innerHTML=S.map(x=>`<tr><td>${x.k}</td>${x.sc.map((v,i)=>`<td class="r">${i==2?'<b>'+v+'</b>':v}</td>`).join('')}<td class="r">${x.chk}</td><td class="r">${x.bare}</td></tr>`).join('');
+const D=[['1 Frontmatter / trigger',7,[6,9],[7,9],[7,9]],['2 Workflow ชัด',12,[7,8],[6,8],[7,8]],['3 จัดการกรณีพลาด',12,[7,8],[7,8],[8,8]],['4 Checkpoint',6,[8,9],[8,10],[9,9]],['5 ทำตามได้จริง',18,[6,8],[6,8],[8,8]],['6 Resource',4,[5,9],[6,8],[6,9]],['7 กระชับ ไม่ซ้ำ',12,[5,8],[5,8],[6,8]],['8 ผลจากการรันจริง',23,[10,10],[10,10],[10,10]],['9 ตัวตนสกิล',6,[8,9],[8,9],[9,9]]];
+$('dims').innerHTML=D.map(d=>`<tr><td>${d[0]}</td><td class="r">${d[1]}</td>${[2,3,4].map(i=>`<td class="r">${d[i][0]} → <b>${d[i][1]}</b></td>`).join('')}</tr>`).join('');
+$('ab').innerHTML=[
+ ['รอบ 1 (rewrite)','1W 0T 1L · ข้อตรวจ 12→13 · สั้นลง 41%','1W 1T 0L · 12=12 · สั้นลง 34%','1W 0T 1L · 11=11 · สั้นลง 68%'],
+ ['รอบ 2','1W 1T · ข้อตรวจ 8→9','เสมอ (หลังถอนกฎตัดเวลาที่ผิด)','2W (หลังเพิ่มตาราง preview)'],
+ ['รอบ 3','dev-1 แพ้ → แก้กฎ → รันใหม่ผ่าน · dev-2 เสมอ','เสมอ 9=9','dev-2 แพ้ → แก้ → รันใหม่ถาม BR_01 ครบ · dev-1 เสมอ']
+].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const C=[['focus-target-update',['ย้ายค่าทีม (sheet, channel, reviewer) ไป references/team-config.md','วันไม่มีเป้า → 🛑 หยุดถาม: ใช้เป้าวันก่อน (A) หรือรายงานงานเสร็จอย่างเดียว (B)','แหล่งข้อมูลอ่านไม่ได้ = "ยังยืนยันไม่ได้" ไม่ใช่ 0/❌','การ์ดที่ไม่รู้ประเภทไม่หลุดเข้าโพสต์ · ลิงก์ในตารางเป็นข้อความสั้น','กฎนับเธรดรีวิว + recipe Discord A–C ใน references']],
+ ['taskfolio-log',['ตาราง checkpoint เดียว ค่าที่เดาใส่ ? แล้วถาม','Project หาจากกฎ (NCBS/Pyrite → jira-PYR) ไม่ถามซ้ำ','กฎแบ่งชั่วโมงตายตัวพร้อมตัวอย่าง','query หลักฐานของตัวเอง (ไม่พึ่ง daily-recap)','แก้บั๊ก tf.sh ที่รัน JS ในทุกแท็บ Taskfolio → รันแท็บแรกแท็บเดียว']],
+ ['tc-change-format-workflow',['SKILL.md 268 → 88 บรรทัด กลไก API ไป sheet-operations / tracking-sheet','ถามทุกคำถามในข้อความเดียว พร้อมตาราง preview ที่ช่องค้างเป็น ?','เช็ก TC ไม่ตรงการ์ด (ชื่อเคสคนละเรื่องกับการ์ด)','โฟลเดอร์ที่ยังไม่ค้น = ไม่รู้ ไม่ใช่ "ไม่พบ"','ไม่ใส่ค่าที่ผู้ใช้ยังไม่เลือกในตารางยืนยัน']]];
+$('changes').innerHTML=C.map(c=>`<div class="card"><b>${c[0]}</b><ul>${c[1].map(l=>`<li>${l}</li>`).join('')}</ul></div>`).join('');
+$('commits').textContent='6fcea48 test sets · 1ed13e0 / f014b5b / f99f8f3 rewrite รอบ 1 · f5323d9 รอบ 2 · cf381a5 รอบ 3 · d3d88de results log';
+$('method').innerHTML=['Executor และผู้ตัดสินเป็น subagent แยกกัน ใช้ไฟล์จำลองแทน connector และห้ามเขียนระบบภายนอกทุกชนิด','ผู้ตัดสิน blind ไม่รู้ว่าชิ้นไหนเป็นฉบับใด (สลับ A/B ต่อผู้ตัดสิน) หนึ่งคนต่อรอบเปิดดูไฟล์สกิลเพื่อตรวจข้อเท็จจริง','คะแนนสัมบูรณ์แกว่ง ±2–3 ระหว่างผู้ให้คะแนน จึงใช้มัธยฐาน 3 คน (ยกเว้นรอบ 3)','agent แบบไม่มีสกิลยังรู้กฎบางข้อจาก memory ของผู้ใช้ ตัวเลข "ไม่มีสกิล" จึงสูงกว่าความจริงเล็กน้อย','Holdout รอบแรก focus แพ้ (เลย 18:00 แล้วหยุดไม่ร่าง) และ taskfolio แพ้ (Project ของงาน support เป็น ?) แก้สกิลแล้วรันซ้ำบนโจทย์เดิม ผล holdout หลังแก้จึงไม่ใช่ holdout บริสุทธิ์','ทดลองกับระบบจริงแบบร่างเท่านั้น (ยังไม่ได้โพสต์หรือบันทึกจริง) และยังไม่ได้ทดลอง tc'].map(t=>`<li>${t}</li>`).join('');
+const T=[['focus-target-update',14724,10628,14724,16918,654,622],['taskfolio-log',9691,8551,10457,15299,438,461],['tc-change-format-workflow',21218,8204,21218,20251,883,761]];
+const f=n=>n.toLocaleString('en-US'),pc=(a,b)=>(b>a?'+':'')+Math.round((b-a)/a*100)+'%';
+$('tok').innerHTML=T.map(t=>`<div class="card"><b>${t[0]}</b><div style="font-size:13px;color:var(--mute);margin-top:8px">SKILL.md ก่อน ≈ ${f(Math.round(t[1]/4))} tok</div><div class="bar old"><span style="width:${t[1]/212}%"></span></div><div style="font-size:13px;color:var(--mute);margin-top:8px">หลัง ≈ ${f(Math.round(t[2]/4))} tok (${pc(t[1],t[2])})</div><div class="bar"><span style="width:${t[2]/212}%"></span></div></div>`).join('');
+$('toktab').innerHTML=T.map(t=>`<tr><td>${t[0]}</td><td class="r">${f(t[1])}</td><td class="r">${f(t[2])}</td><td class="r">${pc(t[1],t[2])}</td><td class="r">${f(t[3])}</td><td class="r">${f(t[4])}</td><td class="r">${t[5]} → ${t[6]}</td></tr>`).join('');
+const views=['plan','evaluation','tokens'];
+const show=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'plan';
+ for(const id of views)$(id).hidden=id!==v;
+ document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));};
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>

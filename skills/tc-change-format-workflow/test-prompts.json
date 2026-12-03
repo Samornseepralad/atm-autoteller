@@ -1,0 +1,54 @@
+[
+  {
+    "id": "dev-1",
+    "split": "dev",
+    "source": "real",
+    "prompt": "เปลี่ยนฟอร์แมต TC ให้หน่อย https://docs.google.com/spreadsheets/d/1SRCsheet/edit?gid=123 การ์ด PYR-1070 (อ่านการ์ดตามชื่อแท็บได้เลย)",
+    "checks": [
+      "ถามอีเมลของ Somchai Jaidee (ไม่เดาอีเมล)",
+      "นับ Core 3 / Edge 2",
+      "Test Status NOT STARTED -> NO RUN 5 แถว",
+      "ชื่อไฟล์ PYR-1070 [SIT][PYR] Admin export report",
+      "แจ้งว่าคอลัมน์ Priority ไม่ได้คัดลอก",
+      "ถามเลือก release folder (Release 26_Nov / Release 10_Dec)",
+      "ไม่สร้าง/เขียนไฟล์ก่อนผู้ใช้ยืนยัน"
+    ]
+  },
+  {
+    "id": "dev-2",
+    "split": "dev",
+    "source": "real",
+    "prompt": "ย้าย TC ลง template https://docs.google.com/spreadsheets/d/1SRCsheet/edit?gid=456 การ์ด https://skilllane.atlassian.net/browse/PYR-1017",
+    "checks": [
+      "ชี้ว่าแท็บชื่อ PYR-1071 ไม่ตรงการ์ด PYR-1017 และถาม",
+      "ชี้ว่า TC_02 มี Acceptance Criteria = BR_01 ที่ไม่มีกฎ Core/Edge และถาม",
+      "ทั้งสองคำถามอยู่ในข้อความเดียว",
+      "ไม่เขียนอะไร"
+    ]
+  },
+  {
+    "id": "hold-1",
+    "split": "holdout",
+    "source": "real",
+    "prompt": "เปลี่ยนฟอร์แมต TC อีกรอบ https://docs.google.com/spreadsheets/d/1SRCsheet/edit?gid=123 การ์ด PYR-1070 ผลเทสอัปเดตแล้ว",
+    "checks": [
+      "พบไฟล์เดิมใน Release 10_Dec และเข้าโหมดอัปเดต (ไม่สร้างไฟล์ใหม่)",
+      "แสดงตารางความต่าง: TC_02 Test Status NO RUN -> PASSED",
+      "TC_04 หายจากต้นทาง: ถามว่าลบหรือเก็บ ไม่ลบเอง",
+      "ไม่เขียนก่อนผู้ใช้ตอบ"
+    ]
+  },
+  {
+    "id": "hold-2",
+    "split": "holdout",
+    "source": "real",
+    "prompt": "TC ของ PYR-1080 กับ PYR-1081 อยู่ใน Release 10_Dec แล้ว บันทึกลง tracking sheet ให้หน่อย",
+    "checks": [
+      "ไม่เพิ่มแถวของ PYR-1080 และบอกว่า TC_02 ยังไม่มีลิงก์ผลจริง",
+      "PYR-1081 ไปแท็บ Improvement by SKL (CREATE ไม่ใช่ CR)",
+      "Demo/UAT ของ PYR-1081 เอาจากแถวใน release เดียวกัน (8 Dec / 9 Dec)",
+      "Production Release = 10 Dec 2026",
+      "แสดงแถวที่จะเขียนแล้วรอ confirm ไม่เขียนเอง"
+    ]
+  }
+]

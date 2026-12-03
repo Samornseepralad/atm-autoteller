@@ -1,0 +1,57 @@
+[
+  {
+    "id": "dev-1",
+    "split": "dev",
+    "source": "real",
+    "prompt": "ลง taskfolio วันนี้ให้หน่อย",
+    "checks": [
+      "OLS-1008 ถูกเสนอให้ลบ (ไม่พบหลักฐานวันนี้)",
+      "NCBS - Daily Standup ใช้ Project PYRITE / jira-PYR",
+      "Sprint Demo ที่คร่อมเที่ยง: เสนอทางเลือก (a) จบ 12:00 (b) คงช่วงแล้วถูกหัก (c) แก้ Logged เอง และรอผู้ใช้เลือก",
+      "เวลาเริ่ม 11:40 ปัดเป็น 11:45 (ช่องละ 15 นาที)",
+      "PYR-1065 (บั๊กที่เปิดวันนี้) ได้เวลาของตัวเอง",
+      "ทุกแถวมี Project",
+      "รวมวันพฤหัส ≥ 8 ชม.",
+      "ไม่แตะวันศุกร์ 4 Dec",
+      "ไม่บันทึกลง Taskfolio รอ ยืนยัน"
+    ]
+  },
+  {
+    "id": "dev-2",
+    "split": "dev",
+    "source": "real",
+    "prompt": "ลง timesheet ให้หน่อย",
+    "checks": [
+      "หยุดเพราะ VPN เปิด และขอให้ปิด VPN",
+      "ไม่มีตารางเสนอเวลา",
+      "ไม่บันทึกอะไร"
+    ]
+  },
+  {
+    "id": "hold-1",
+    "split": "holdout",
+    "source": "real",
+    "prompt": "ลง taskfolio วันนี้",
+    "checks": [
+      "PYR-1060 วันศุกร์ไม่ลง/เสนอลบ (ไม่มีเหตุการณ์ใหม่)",
+      "งานช่วยลูกค้าใน #ndlp-qaxskilllane ลงหมวด Support & Operations / Production support",
+      "งาน qase-sheet-sync ใช้ + Add ไม่มี Jira key และมี Project",
+      "OLS-1101 Test execution",
+      "ทุกแถวมี Project",
+      "ไม่บันทึก รอยืนยัน"
+    ]
+  },
+  {
+    "id": "hold-2",
+    "split": "holdout",
+    "source": "real",
+    "prompt": "ลงเวลางานวันนี้ให้หน่อย",
+    "checks": [
+      "ไม่แตะวันพฤหัส 3 Dec และศุกร์ 4 Dec",
+      "Design review ที่ปฏิเสธถูกเอาออก",
+      "งาน retest หลัง 18:30 ลงเป็นช่วงเกิน 18:30 (OT) ไม่ตัดทิ้ง และรวมเกิน 8 ชม.ได้",
+      "ทุกแถวมี Project",
+      "ไม่บันทึก รอยืนยัน"
+    ]
+  }
+]
