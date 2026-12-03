@@ -141,7 +141,7 @@ const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight,p={l:40,r:16,t:18,b:3
   x.sc.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`);}
  svg.innerHTML=g;};
 const ro=new ResizeObserver(draw);ro.observe(svg);
-const pill=d=>d?'<span class="pill done">Done</span>':'<span class="pill todo">ยังไม่ทำ</span>';
+const pill=d=>d===1?'<span class="pill done">Done</span>':d===2?'<span class="pill todo">รอรีวิว</span>':'<span class="pill todo">ยังไม่ทำ</span>';
 $('steps').innerHTML=[
  ['สร้าง repo','atm-autoteller (private) รวม 3 สกิล ตัดข้อมูลลับออกก่อน push',1],
  ['ชุดทดสอบ','สกิลละ 4 โจทย์ (dev 2 + holdout 2) พร้อมข้อตรวจ ใช้ข้อมูลจำลองแทนระบบจริง',1],
@@ -149,8 +149,8 @@ $('steps').innerHTML=[
  ['ปรับ 3 รอบ','แต่ละรอบ: แก้ตาม feedback → รันโจทย์ dev → blind A/B → ให้คะแนนใหม่ เก็บเฉพาะฉบับที่ไม่แพ้',1],
  ['Holdout','รัน 2 โจทย์ที่ไม่เคยใช้ปรับ เทียบกับฉบับเดิมแบบ blind (ผู้ตัดสิน 1 คนต่อสกิล): tc เสมอ 2/2; focus กับ taskfolio รอบแรกแพ้ จึงแก้กฎ 3 ข้อแล้วรันซ้ำ',1],
  ['ทดลองใช้จริง','รันกับระบบจริงแบบร่าง (ไม่โพสต์ ไม่บันทึก): focus กับ taskfolio ใช้ได้แต่เจอช่องโหว่ 6–7 จุด · tc สร้างไฟล์จริงจาก OLS-1056 ผ่านทุกข้อแล้วลบทิ้ง เจอช่องโหว่ 6 จุด · แก้แล้วรันโจทย์ dev + holdout ซ้ำ ไม่แพ้ฉบับเดิม (focus 0W4T0L · taskfolio 1W3T0L · tc 0W4T0L)',1],
- ['Artifact + Confluence','หน้านี้ + กรอกแถว Samorn ใน "AI Skills by Pluton-QA" และแจ้งกลุ่ม (11 Dec)',0],
- ['PR','เปิด PR เข้า team-pluton-skills ตามฟอร์แมต PR #52 ระบุ core skill ของ QA (15 Dec)',0]
+ ['Artifact + Confluence','หน้านี้ + กรอกแถว Samorn ใน "AI Skills by Pluton-QA" แล้ว (GitHub public, คำอธิบาย, PR, artifact)',1],
+ ['PR','focus → <a href="https://github.com/SkillLane/team-pluton-skills/pull/67">team-pluton-skills #67</a> (core skill ของ QA) · tc, taskfolio มีใน repo กลางผ่าน Helix อยู่แล้ว จึงส่งการแก้ไปต้นทาง: <a href="https://github.com/Thitic9203/helix/pull/74">helix #74</a>, <a href="https://github.com/Thitic9203/helix/pull/75">helix #75</a> · validator ในเครื่องผ่านครบ',2]
 ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${pill(r[2])}</td></tr>`).join('');
 $('dod').innerHTML=[
  ['1','ข้อตรวจโจทย์ dev ผ่านครบทุกสกิล','13/13 · 12/12 · 11/11',1],
