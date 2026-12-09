@@ -1,10 +1,19 @@
 # Taskfolio page and dialog (verified 13 Nov 2026)
 
-Run JS in the Taskfolio tab with `scripts/tf.sh <file.js>`. Write JS files to a scratch dir and recreate them each turn (they can disappear); escape Thai as `\uXXXX`. `tf.sh` uses the first tab whose URL contains `skilllane-taskfolio` and needs Chrome › View › Developer › Allow JavaScript from Apple Events. `execute` does not await promises: click in one call, read in the next. Reloading drops injected helpers and may pull new Jira drafts.
+Run JS in the Taskfolio tab with `scripts/tf.sh <absolute path of file.js>`. Write JS files to `$TMPDIR/taskfolio/` and recreate them each turn (they can disappear); escape Thai as `\uXXXX`. `tf.sh` uses the first Chrome tab whose URL contains `skilllane-taskfolio` — or its optional 2nd argument, e.g. `discord.com/channels` — else the first matching cmux browser surface; it prints `NO TASKFOLIO TAB` when neither exists. `execute` does not await promises: click in one call, read in the next. Reloading drops injected helpers and may pull new Jira drafts.
+
+## tf.sh failures
+
+| `tf.sh` output | Ask the user to |
+|---|---|
+| starts with `NO TASKFOLIO TAB` | open the page in Chrome, or reload it in the cmux browser |
+| a sign-in screen | sign in |
+| mentions "Allow JavaScript from Apple Events" | enable Chrome › View › Developer › Allow JavaScript from Apple Events |
+| any other error (e.g. `python3: command not found`, `execution error`) | fix what its first line says — show them that line |
 
 ## Week page
 
-- Buttons: **This week**, **Refresh from Calendar**, **Submit week**.
+- Buttons: **This week**, **Refresh from Calendar**, **Submit week**. Click one by its exact text: `[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='This week').click()`; read the page in the next `tf.sh` call.
 - Day column `.day` (text starts `MON`…`FRI` + date); entries `.ent`. Draft entry has class `.jdraft` and an `Edit` button; a saved entry opens with `.entbtn`.
 - New entry: `button.addbtn[data-add=YYYY-MM-DD]` (`+ Add`).
 - Delete = the entry's **Delete** button; the dialog asks again → **Delete entry**.
@@ -40,4 +49,4 @@ Save button: **Add entry** for a draft or new entry, **Save** for a saved entry.
 | Team Improvement `sGdYCo4kOYpRIJj6UO0O` | Tooling & AI setup `CvmkML24KNvavQu9M9ar` · Workflow setup `TQnW2rjHGTJUQ3eLTckJ` · Process & guideline `INAHs3e5AXJPsVVhEVvx` · Templates & checklists `KkLuGhFN4e38lJTrKaL1` · Team metrics & reporting `vCacU02im6IQ4DjDakEM` (default project "No project" — always set one) |
 | Automation `gk1LYKWEj0SCkDboo4FG` | Implement automation test `nqDbiTMuezjD1JopU7Lq` · Review pull request `5rs2drUv05Mmg6iYSNMZ` |
 
-Projects: `jira-PYR` (Pyrite / NCBS), `jira-OLS` (OLS).
+Projects: `jira-PYR`, `jira-OLS` (which one: SKILL.md › Day rules).

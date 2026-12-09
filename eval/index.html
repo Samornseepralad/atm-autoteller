@@ -123,10 +123,10 @@ code{font-size:14px;overflow-wrap:anywhere}
 {
 const S=[
  {k:'focus-target-update',s:'focus',c:'--c1',sc:[72.4,83.5,86.9,85.1],chk:'13/13',bare:'9/13'},
- {k:'taskfolio-log',s:'taskfolio',c:'--c2',sc:[72.3,84.7,87.1,86.3],chk:'12/12',bare:'10/12'},
+ {k:'taskfolio-log',s:'taskfolio',c:'--c2',sc:[72.3,84.7,87.1,86.3],now:92.2,chk:'12/12',bare:'10/12'},
  {k:'tc-change-format-workflow',s:'tc-format',c:'--c3',sc:[80.7,85.1,87.3,87.3],chk:'11/11',bare:'5/11'}];
 const $=id=>document.getElementById(id);
-$('kpis').innerHTML=S.map(x=>`<div class="kpi"><div class="num">${x.sc[2]}</div><small>${x.s} · จาก ${x.sc[0]}</small></div>`).join('');
+$('kpis').innerHTML=S.map(x=>`<div class="kpi"><div class="num">${x.now??x.sc[2]}</div><small>${x.s} · จาก ${x.sc[0]}${x.now?' · หลังรอบ 4–8':''}</small></div>`).join('');
 $('legend').innerHTML=S.map(x=>`<span style="color:var(${x.c})"><i></i><b style="color:var(--bandink)">${x.s}</b></span>`).join('')+'<span>เส้นประ = รอบ 3 (ผู้ให้คะแนน 1 คน)</span>';
 const svg=$('chart'),L=['Baseline','รอบ 1','รอบ 2','รอบ 3'];
 const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight,p={l:40,r:16,t:18,b:30},lo=70,hi=92;
@@ -154,7 +154,7 @@ $('steps').innerHTML=[
 ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${pill(r[2])}</td></tr>`).join('');
 $('dod').innerHTML=[
  ['1','ข้อตรวจโจทย์ dev ผ่านครบทุกสกิล','13/13 · 12/12 · 11/11',1],
- ['2','คะแนน darwin ≥ เกณฑ์ที่ยอมรับ (~87)','86.9 · 87.1 · 87.3',1],
+ ['2','คะแนน darwin ≥ เกณฑ์ที่ยอมรับ (~87)','86.9 · 87.1 → 92.2 (รอบ 4–8) · 87.3',1],
  ['3','ฉบับสุดท้ายไม่แพ้ฉบับเดิมใน blind A/B','ชนะหรือเสมอทุกรอบที่เก็บ',1],
  ['4','ดีกว่าไม่มีสกิล','ข้อตรวจ 9→13 · 10→12 · 5→11',1],
  ['5','Holdout ไม่ถอย','tc 0W2T0L ข้อตรวจ 9=9 · focus (หลังแก้) 1W1T0L 10=10 · taskfolio (หลังแก้) 0W1T1L ข้อตรวจ 11=11 แพ้เล็กน้อยเพราะถาม Subcategory แทนการเดา ผู้ใช้ยอมรับ',1],
@@ -166,7 +166,8 @@ $('dims').innerHTML=D.map(d=>`<tr><td>${d[0]}</td><td class="r">${d[1]}</td>${[2
 $('ab').innerHTML=[
  ['รอบ 1 (rewrite)','1W 0T 1L · ข้อตรวจ 12→13 · สั้นลง 41%','1W 1T 0L · 12=12 · สั้นลง 34%','1W 0T 1L · 11=11 · สั้นลง 68%'],
  ['รอบ 2','1W 1T · ข้อตรวจ 8→9','เสมอ (หลังถอนกฎตัดเวลาที่ผิด)','2W (หลังเพิ่มตาราง preview)'],
- ['รอบ 3','dev-1 แพ้ → แก้กฎ → รันใหม่ผ่าน · dev-2 เสมอ','เสมอ 9=9','dev-2 แพ้ → แก้ → รันใหม่ถาม BR_01 ครบ · dev-1 เสมอ']
+ ['รอบ 3','dev-1 แพ้ → แก้กฎ → รันใหม่ผ่าน · dev-2 เสมอ','เสมอ 9=9','dev-2 แพ้ → แก้ → รันใหม่ถาม BR_01 ครบ · dev-1 เสมอ'],
+ ['รอบ 4–8','ยังไม่อัปเดต','ค่ากลางผู้ให้คะแนน 3 คน 88.8 → 92.2 · blind A/B dev 2 + holdout 2 เทียบฉบับใน repo: 10T 2L(slight) ข้อตรวจเท่ากันทุกโจทย์ · แพ้เพราะไม่บอกที่มา Subcategory → แก้ให้ Evidence ระบุกฎ','ยังไม่อัปเดต']
 ].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
 const C=[['focus-target-update',['ย้ายค่าทีม (sheet, channel, reviewer) ไป references/team-config.md','วันไม่มีเป้า → 🛑 หยุดถาม: ใช้เป้าวันก่อน (A) หรือรายงานงานเสร็จอย่างเดียว (B)','แหล่งข้อมูลอ่านไม่ได้ = "ยังยืนยันไม่ได้" ไม่ใช่ 0/❌','การ์ดที่ไม่รู้ประเภทไม่หลุดเข้าโพสต์ · ลิงก์ในตารางเป็นข้อความสั้น','กฎนับเธรดรีวิว + recipe Discord A–C ใน references']],
  ['taskfolio-log',['ตาราง checkpoint เดียว ค่าที่เดาใส่ ? แล้วถาม','Project หาจากกฎ (NCBS/Pyrite → jira-PYR) ไม่ถามซ้ำ','กฎแบ่งชั่วโมงตายตัวพร้อมตัวอย่าง','query หลักฐานของตัวเอง (ไม่พึ่ง daily-recap)','แก้บั๊ก tf.sh ที่รัน JS ในทุกแท็บ Taskfolio → รันแท็บแรกแท็บเดียว']],

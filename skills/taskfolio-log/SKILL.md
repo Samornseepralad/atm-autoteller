@@ -1,13 +1,13 @@
 ---
 name: taskfolio-log
 description: |
-  Fills this week's Taskfolio timesheet (Monday to today) from evidence of what the user actually did each day. Use when the user says ลง taskfolio, ลง timesheet, ลงเวลางาน, fill taskfolio, or /taskfolio-log. Reads Jira, Slack and Calendar per day, proposes one table per day, saves only after the user confirms, and never submits the week.
+  Fills this week's Taskfolio timesheet from Jira, Slack, Calendar, git, Discord evidence; saves only after the user confirms. Use for: ลง taskfolio, ลง timesheet, ลงเวลางาน, ลงชั่วโมง, fill taskfolio, fill timesheet, log my hours, /taskfolio-log.
   Do NOT use for leave requests, past weeks, submitting the week, a daily stand-up recap, or other people's timesheets.
 ---
 
 # Taskfolio log
 
-Talk to the user in Thai. Page: https://skilllane-taskfolio.web.app/week. Helpers: `scripts/vpn_check.sh` → `VPN_ON` / `VPN_OFF`; `scripts/tf.sh <file.js>` runs JS in the Taskfolio page — the first Chrome tab, else the cmux browser surface titled Taskfolio. Page and dialog details: [references/taskfolio-form.md](references/taskfolio-form.md). Evidence queries: [references/evidence-queries.md](references/evidence-queries.md).
+Talk to the user in Thai. Page: https://skilllane-taskfolio.web.app/week. Run scripts as `<skill dir>/scripts/…`: `vpn_check.sh` prints `VPN_ON` or `VPN_OFF` on its first line; `tf.sh <file.js>` runs JS in the Taskfolio tab (needs `python3`; tab lookup: [references/taskfolio-form.md](references/taskfolio-form.md) › first paragraph). JS files go in `$TMPDIR/taskfolio/` (create it) and are passed by absolute path, e.g. `tf.sh "$TMPDIR/taskfolio/read.js"`.
 
 ## Never
 
@@ -15,96 +15,102 @@ Talk to the user in Thai. Page: https://skilllane-taskfolio.web.app/week. Helper
 |---|---|
 | Click **Submit week** | The user submits the week themselves |
 | Save or delete anything before the user confirms the table | Entries are the user's official time record |
-| Put a guessed value in a table row | A guess looks like a fact once saved. A value a rule in this skill derives is not a guess — fill it, never ask |
+| Put a guessed value in a table row — Description included: name only events a source shows | A guess looks like a fact once saved. A value a rule in this skill derives is not a guess — fill it, never ask |
 | Cut evidenced work to fit 8 h | 8 h is a minimum, not a cap |
-| Touch a day after today, a day reported ครบแล้ว, or a saved entry not in the confirmed table | Future days have no evidence; saved entries are the user's record |
+| Touch a day after today (report it as "ไม่แตะ"), or a saved entry or draft not in the confirmed table | Future days have no evidence; saved entries are the user's record. A reload can pull new Jira drafts — leave them and list them in Output |
 | Save an entry with "No project" | Every entry needs a Project |
-| Re-submit an entry that "looks missing" | The list may lag; it made duplicates — reload and check first |
+| Re-submit an entry that "looks missing", or click a save or delete button twice | The list may lag; it made duplicates — handle per the step 6 failure table |
+| Report a step as done without its script output, or predict later steps after a STOP | The user acts on what you report |
+| Read or change Taskfolio while `vpn_check.sh` prints `VPN_ON` | Taskfolio must be used with the VPN off |
 
 ## Day rules
 
-- Work hours 09:30–18:30 with lunch 12:00–13:00 = 8 h. Slots run continuously from 09:30; evidenced work after 18:30 is overtime and is logged as its own slot.
-- Start/End use 15-minute steps: round a meeting start to the nearest step (11:40 → 11:45) and put the real time in Description.
-- Lunch: Taskfolio takes 1 h off **any** entry whose Start–End overlaps 12:00–13:00. Morning slots end by 12:00, afternoon slots start at 13:00, unless there is evidence of work inside 12:00–13:00. A short non-meeting action inside lunch (e.g. a comment at 12:50) gets no lunch slot: keep the slots around lunch and write its real time in the Description of that card's entry.
-- Same card on several days: an entry only on a day with a **new event** for it (TC written → TC reviewed → test started → blocked → done); name the event in Description.
-- A bug the user opened that day gets its own entry — Testing · Test execution, Project from the bug's key — from its first reproduce evidence (none → 30 min before creation) to the created time + 15 min.
-- Project is derived when any rule matches (case-insensitive, key or title):
-  - `PYR-*`, "Pyrite" or "NCBS" anywhere in the title (e.g. `NCBS - Daily Standup`) → `jira-PYR`
-  - `OLS-*` or "OLS" in the title → `jira-OLS`
-  - customer support in a Slack `#ndlp-*` channel (e.g. `#ndlp-qaxskilllane`) → `jira-OLS`
-  - neither matches → `?` and a question (never borrow another entry's Project). Meetings, 1:1s and skill/tooling work with no card are "neither" unless their title names a project — ask, listing the projects that day's other entries use.
+- Work hours 09:30–18:30 with lunch 12:00–13:00 = 8 h, unless the user states other hours (in the request or at step 5 — then recompute); every "09:30", "12:00–13:00" and "18:30" below means the hours in use. Evidenced work after 18:30 is overtime, logged as its own slot. Today before 18:30 → still fill to 18:30, mark the day "ยังไม่จบวัน" and name the slots after now as projected.
+- Lunch: Taskfolio takes 1 h off **any** entry whose Start–End overlaps 12:00–13:00, so morning slots end by 12:00 and afternoon slots start at 13:00 unless evidenced work of > 15 min falls inside 12:00–13:00. A non-meeting action of ≤ 15 min inside lunch (e.g. a comment at 12:50) gets no slot: write its real time in the Description of that card's entry.
+- Same card on several days: an entry only on a day with a **new event** for it (TC written → TC reviewed → test started → blocked → done).
+- A bug the user opened that day gets its own entries — Testing · Test execution — from its first reproduce evidence (the user's earliest Slack message, Jira comment or attachment about that defect before its creation time; none → 30 min before creation) to the created time + 15 min. That span is the bug's evidenced block.
+- Subcategory of a card's Edit or `+ Add` row: from the Jira event inside the entry's block ([evidence-queries.md](references/evidence-queries.md) › Jira table); no Jira event inside → the card's Jira event that day closest in time to the block (tie → the earlier); the card has no Jira event that day → `?` and a question.
+- Description of a card's row: the events inside the block with times, e.g. `TC written (comment 10:05, DONE 10:40)`; a block of only `เติม` slots → the name of the event its Subcategory came from + ` (เติม)`, e.g. `TC written (เติม)`.
+- Project, first rule that matches (case-insensitive, key or title):
+  1. `PYR-*`, "Pyrite" or "NCBS" anywhere in the title (e.g. `NCBS - Daily Standup`) → `jira-PYR`
+  2. `OLS-*` or "OLS" in the title → `jira-OLS`
+  3. customer support in a Slack `#ndlp-*` channel (e.g. `#ndlp-qaxskilllane`) → `jira-OLS`
+  4. otherwise → `?` and a question listing the projects that day's other entries use (never borrow one). Meetings, 1:1s and no-card work land here unless their title names a project.
 
 ## 1. Prepare
 
-1. Run `scripts/vpn_check.sh`. `VPN_ON` → 🛑 STOP: ask the user to turn the VPN off and run again. Show no table.
-2. Write `document.body.innerText` to `read.js` in the scratch dir and run `scripts/tf.sh read.js`. `NO TASKFOLIO TAB` (also `… Surface is not a browser`: the cmux surface has no page loaded) → ask the user to open the page in Chrome or reload it in the cmux browser; a sign-in screen → ask them to sign in; error mentioning "Allow JavaScript from Apple Events" → ask them to enable it (menu path in taskfolio-form.md). In each case stop and rerun from this step.
-3. Click **This week**, then **Refresh from Calendar**; read the page again. **This week** missing after one reload → stop and report. **Refresh** missing or failing ("Could not read Google Calendar") → read Calendar per evidence-queries › Calendar and add the missing meetings with `+ Add`.
+1. Run `vpn_check.sh`; its first line decides. `VPN_ON` (with or without a detail line) → 🛑 STOP: ask the user to turn the VPN off and run the skill again; end the run — unless the user already said the VPN is off: then show its output and continue only on an explicit yes. `VPN_OFF` → continue. Any other first line → show the output and continue only on an explicit yes.
+2. Write `document.body.innerText` to `read.js` and run `tf.sh` on it. Any `tf.sh` call in this skill whose output is not page data → stop, ask the user per [taskfolio-form.md](references/taskfolio-form.md) › tf.sh failures, and after they reply rerun that call.
+3. Click **This week**, then **Refresh from Calendar** (recipe: taskfolio-form.md › Week page; Refresh adds meeting drafts only, nothing is saved); read the page again and report the drafts it shows. **This week** missing after one reload → stop and report. **Refresh** missing or "Could not read Google Calendar" → read Calendar per [references/evidence-queries.md](references/evidence-queries.md) › Calendar; each missing meeting becomes a `+ Add` row in the step 5 table.
 
 ## 2. Read the week
 
-From `document.body.innerText`, per day column (date): drafts and saved entries — Jira drafts (key + title), meeting drafts (`Meeting · <subcategory>`, title, `HH:MM–HH:MM`), saved entries with `WORKED`. Now = `TZ=Asia/Bangkok date`. Days after today: record "ไม่แตะ" and skip. Today before 18:30 → still fill to 18:30, but mark the day "ยังไม่จบวัน" in the step 5 table and say which slots after now are projected (no evidence yet).
+1. From the step 1.3 read, per day column (`MON`…`FRI` + date): drafts (entries showing `Edit`: Jira drafts = key + title; meeting drafts = `Meeting · <subcategory>`, title, `HH:MM–HH:MM`) and saved entries, and `WORKED`.
+2. Now = `TZ=Asia/Bangkok date`; days after today → "ไม่แตะ".
+3. No `MON`…`FRI` column or no `WORKED` → reload once and read again; still missing → stop and show the user the first 300 characters of the read.
 
 ## 3. Evidence per day
 
-Skip a day whose `WORKED` ≥ 8h 00m and that has no draft (`.jdraft`) left; report it as "ครบแล้ว". For every other day up to today, run the queries in evidence-queries.md and list every event with its time and source. Record each source as `ok` or `failed`.
+A day with `WORKED` ≥ 8h 00m and no draft left → "ครบแล้ว", skip. Every other day up to today: run the queries in [references/evidence-queries.md](references/evidence-queries.md), list every event with time and source, and mark each source `ok` or `failed`.
 
 ## 4. Build the proposal
 
-Per day, decide each line:
+**Action per line** — the first matching row wins:
 
-| Line | Action |
-|---|---|
-| Jira draft with evidence that day | Keep — subcategory from the event (evidence-queries table) |
-| Jira draft, no evidence that day | **Delete** — "ไม่พบหลักฐานวันนี้" |
-| Evidence with no draft | **+ Add** with the key |
-| Saved entry (not `.jdraft`) | Unchanged — counts toward the day total |
-| Work with no card | **+ Add**, `#j` empty, work named in Description, Category/Subcategory/Project set |
-| Meeting attended (evidence-queries › Calendar) | Keep with Calendar time (rounded) — Meeting · Sprint ceremony (title has Standup / Grooming / Planning / Demo / Retro) / External (an attendee outside the company domain) / Internal (otherwise) |
-| Meeting declined or not on Calendar | **Delete** |
-| Support help (Slack/Discord) | **+ Add** — Support & Operations · Production support / Release deployment / Internal IT support |
+| # | Line | Action |
+|---|---|---|
+| 1 | Saved entry (no `Edit`) | **Unchanged** — not opened in step 6; counts toward the day total |
+| 2 | Meeting draft declined, not on Calendar, or already saved (a saved entry that day has the same title and time) | **Delete** |
+| 3 | Meeting attended ([evidence-queries.md](references/evidence-queries.md) › Calendar) | **Edit** (draft) or **+ Add** (no draft), Calendar time rounded — Meeting · Sprint ceremony if the title has Standup / Grooming / Planning / Demo / Retro; else External if an attendee's e-mail domain differs from the `self` attendee's; else Internal |
+| 4 | Jira draft with evidence that day | **Edit** — the run holding its first evidenced block (Hours 5) |
+| 5 | Jira draft, no evidence that day | **Delete** — "ไม่พบหลักฐานวันนี้" |
+| 6 | Card evidence with no draft | **+ Add** with the key |
+| 7 | Support help in Slack/Discord, no card | **+ Add** — Support & Operations · Production support (a message in a `#ndlp-*` channel, or a thread about a Prod/Preprod issue) / Release deployment (a release or deploy thread) / Internal IT support (access, accounts or tools for colleagues) |
+| 8 | Other work with no card | **+ Add**, `#j` empty, work named in Description — test-data prep → Testing · Prepare test data; skill, tooling or Qase-sync work → Team Improvement · Tooling & AI setup; process or guideline docs → Team Improvement · Process & guideline; else `?` and a question. Evidence names the rule, e.g. `no card · Qase sync → row 8` |
 
-Hours, in this order:
-1. Meetings at their Calendar times.
-2. Each kept card gets the 15-min slots its evidence times cover; a point-in-time event covers the slot that contains it (14:40 → 14:30–14:45).
-3. The remaining time (09:30–18:30) is split across that day's cards in proportion to their event count (an event = a row of the evidence-queries Jira table, or a Slack message the user sent naming the key; a link, other field edit or mention is not), in 15-min steps rounded down, minimum 30 min per entry; leftover steps go one each to the cards in order of latest event. Example: 3 h left, card A 2 events, card B 1 event → A 2 h, B 1 h.
-4. Filler goes into the gaps next to each card's own blocks (meetings are skipped when looking for neighbours): a gap between two blocks of the same card → that card; between two different cards → split so each reaches its step-3 total; before the first card block → that card; after the last → the last card, but only up to its step-3 total; time still left after every card reached its total → spread one step at a time over the day's cards in order of latest event, and say in the step 5 notes which card got how much filler. One card = one entry per continuous block: the card's draft (Edit) takes its first evidenced block, later blocks are `+ Add`.
-
-Time filled without a direct timestamp is marked `เติม` in the Evidence column.
+**Hours**, in this order (all slots are 15-min steps; lunch per Day rules):
+1. Meetings at their Calendar times, start rounded to the nearest step (11:40 → 11:45) with the real time in Description; a meeting waiting on a lunch question is placed as option (a).
+2. Evidenced blocks: a point-in-time event covers the slot that contains it (14:40 → 14:30–14:45); an event with a time range covers it rounded outward (10:35–11:30 → 10:30–11:30); a bug's span per Day rules.
+3. Filler share per card: remaining = work hours − lunch − slots of steps 1–2 inside work hours; ≤ 0 → no filler. Share = remaining × card events ÷ all events, rounded down to 15 min; a share under 30 min becomes 30 min, taken from the largest share (skip this when remaining < 30 min × cards); left-over steps go one each, the card with the latest event first. Shares then add up to remaining. An event = one timestamped signal or time range matching a row of the [evidence-queries.md](references/evidence-queries.md) Jira table (a TC-table comment at 10:05 and `TC Status → DONE` at 10:40 = 2 events), or a Slack message the user sent naming the key; a link, other field edit or mention is not. Example: 3 h left, A 2 events, B 1 → A 2 h, B 1 h.
+4. Fill gaps in time order from 09:30. A gap = a run of free work slots bounded by card blocks or the day's start/end; meetings and lunch inside it do not split it (11:30–11:45 + 13:00–13:30 around a meeting and lunch = one gap). Each card takes filler only up to its share:
+   1. before the first card block → that card;
+   2. between two blocks of the same card → that card;
+   3. between two different cards → the earlier card until its share is used, then the later card;
+   4. after the last card block → that card;
+   5. the chosen card's share is used up → the other card bounding the gap; both used up → the card with share left whose block is nearest. Say in the step 5 notes which card got how much.
+5. Entries: one per continuous run of a card's slots (meetings and lunch break a run). The card's draft (Edit) takes the run holding its first evidenced block; every other run, before or after, is `+ Add`. Every slot without a direct timestamp — filler, or the part of a bug span before its first evidence — is marked `เติม` in the Evidence column.
 
 **Questions** — collect, do not guess:
-- a meeting that overlaps lunch → options with the day total for each: (a) end at 12:00 and note the real end in Description; (b) keep the span — logged = span − 1 h (offer only when that is ≥ 15 min); (c) keep the span and raise Logged by hand to the real duration;
-- a Subcategory that no event row or meeting rule gives (e.g. a TC Status → IN PROGRESS only, or comments on a reopened UAT issue);
-- two meetings in the same slot → keep the one the user accepted on Calendar; both accepted → ask which one they attended;
-- a meeting evidence-queries › Calendar says to ask about;
+- a meeting that overlaps lunch → options with their day totals: (a) end at 12:00, real end in Description — the day total from Hours; (b) keep the span, Logged = span − 1 h — list it only when that is ≥ 15 min; (c) keep the span and raise Logged by hand to the unrounded Calendar duration (5-min steps). (b) and (c) change only that meeting's End and Logged, so their day total = (a)'s total + their Logged − (a)'s Logged. Example: Demo 11:40–12:30 → slot 11:45–12:30, (a) 15m, day 8h 00m → (c) 50m, day 8h 35m;
+- a Subcategory no rule above gives (e.g. only `TC Status → IN PROGRESS`, or comments on a reopened UAT issue);
+- two meetings in the same slot → keep the one accepted on Calendar; both accepted → ask which one they attended;
+- a meeting evidence-queries.md › Calendar says to ask about;
 - any `failed` source.
 
 ## 5. 🛑 CHECKPOINT — show and wait
 
 One table per day, then the day total and week total:
 
-| Entry | Action | Category · Subcategory | Project | Start–End | Logged | Evidence |
-|---|---|---|---|---|---|---|
+| Entry | Action | Category · Subcategory | Project | Start–End | Logged | Description | Evidence |
+|---|---|---|---|---|---|---|---|
+| PYR-1060 | Edit | Testing · Test case design | jira-PYR | 10:00–12:00 | 2h 00m | TC written (comment 10:05, DONE 10:40) | Jira 10:05, 10:40 · เติม 10:15–10:30, 10:45–12:00 |
 
-A row waiting on a question shows exactly `?` in the open cell — no assumed value beside it. Below the tables, list the numbered questions and the gaps. Ask the user to answer every question and say "ยืนยัน"; wait for both. If an answer changes any row or total, show that day's table again and wait for a new "ยืนยัน".
+Action is exactly one of `Edit`, `+ Add`, `Delete`, `Unchanged`. A cell waiting on a question shows exactly `?` — except a lunch-overlap meeting, whose row shows option (a)'s Start–End and Logged. Below the tables list the numbered questions and the gaps, and ask the user to answer every question and say "ยืนยัน"; wait for both. No user can answer (non-interactive run) → end here, save nothing. An answer changes a row or total → show that day's table again and wait for a new "ยืนยัน".
 
 ## 6. Apply (after confirmation)
 
-One entry at a time (field ids and values in taskfolio-form.md); find a draft by the exact first line of its text (never `includes`: `OLS-10` matches `OLS-1049`).
-1. Draft → its `Edit`; new → the day's `+ Add`; wait for `[role=dialog]`.
-2. Set Category, Subcategory, Project, Start, End, Jira, Description. Read every field and Logged back; any mismatch with the confirmed row → stop and report, do not save.
-3. Click **Add entry** (or **Save**). Delete rows: the entry's **Delete** → **Delete entry**.
+Run `vpn_check.sh` again; `VPN_ON` → 🛑 STOP as in step 1.1, save nothing. Then one row at a time (field ids and values: [references/taskfolio-form.md](references/taskfolio-form.md)); find a draft by the exact first line of its text (never `includes`: `OLS-10` matches `OLS-1049`).
+- Edit / `+ Add` rows: (1) click the draft's `Edit` or the day's `+ Add`; check for `[role=dialog]` in the next `tf.sh` call. (2) Set Category, Subcategory, Project, Start, End, Jira, Description; read every field and Logged back and compare with the confirmed row. (3) Click **Add entry**.
+- Delete rows: the entry's **Delete** → **Delete entry**.
 
 | Failure | Do |
 |---|---|
-| Dialog stays open after Add entry | Start/End missing — set them; never click twice blindly |
-| Option value not in the select | Stop that entry, report it, continue with the next |
-| Draft to Edit/Delete not found by exact first line | Reload once; still missing → report it, continue with the next |
-| `tf.sh` prints `NO TASKFOLIO TAB` or an error mid-run | Stop, handle as in step 1.2, resume from the first unsaved entry |
+| A field or Logged read back differs from the confirmed row, or an option value is not in the select | Do not save; close the dialog, report the entry and both values, continue with the next |
+| Dialog stays open after Add entry | Set the missing Start/End, click once; still open → close without saving, report, continue |
+| Draft not found by exact first line, the day's `+ Add` not found, or no `[role=dialog]` / **Delete entry** after the click | Reload once and retry; still missing → report it, continue with the next |
+| Entry still listed after **Delete entry** | Reload once; still there → report it, continue with the next |
+| `tf.sh` returns no page data | Stop, handle per step 1.2, resume from the first unsaved row |
 
-## 7. Verify
+## 7. Verify and report
 
-Reload and read the page: each day's `WORKED` must equal the confirmed total. A mismatch → report day, expected, actual and stop; do not retry.
-
-## Output
-
-Short Thai summary per day: saved / deleted / total; week total vs 40 h; anything left for the user ("กด Submit week เองเมื่อพร้อม").
+Reload and read the page (`tf.sh` failure → step 1.2, then read again; never re-apply a row). Each day's `WORKED` must equal the confirmed total; a mismatch → put day, expected, actual and that day's step 6 failures in the summary; never retry. Finish with a short Thai summary per day: saved / deleted / failed / total; new Jira drafts that appeared after a reload (left untouched); week total vs 40 h; anything left for the user ("กด Submit week เองเมื่อพร้อม").
